@@ -3,46 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Es Teh Gacor — Segarnya Teh Seduh Pilihan</title>
-  <meta name="description" content="Es Teh Gacor — Teh seduh segar ukuran 16 oz mulai Rp4.000. Pesan langsung lewat OTW Order." />
+  <title>Es Teh Gacor</title>
   <style>
     :root {
-      /* Monochrome Base */
-      --bg-canvas: #f6f5f3;
-      --bg-subtle: #eeece9;
-      --ink-primary: #171615;
-      --ink-secondary: #57534f;
-      --ink-muted: #8a847e;
+      /* Strict Palette: Monochrome + Tea Brown + Pastel Peach-Pink */
+      --mono-bg: #efedea;
+      --mono-ink: #141312;
+      --mono-sub: #4c4844;
+      --mono-muted: #7d7771;
+      --mono-line: rgba(20, 19, 18, 0.08);
 
-      /* Tea Brown & Pastel Peach-Pink Accents */
-      --tea-dark: #3d2618;
-      --tea-brown: #6e472b;
-      --tea-amber: #b88456;
-      --peach-pastel: #fad5c5;
-      --pink-pastel: #f6c7d1;
-      --peach-tint: rgba(250, 213, 197, 0.35);
+      --tea-espresso: #2f1b0e;
+      --tea-brown: #5e3b22;
+      --tea-amber: #9c6b43;
+      --peach-pastel: #fad2c3;
+      --pink-pastel: #f4c2ce;
 
-      /* iOS Liquid Glass Tokens */
-      --glass-bg: linear-gradient(
+      /* True iOS Liquid Glass Tokens (High Translucency + Specular Rim) */
+      --glass-surface: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(250, 210, 195, 0.18) 100%
+      );
+      --glass-surface-deep: linear-gradient(
         145deg,
-        rgba(255, 255, 255, 0.76) 0%,
-        rgba(255, 255, 255, 0.42) 100%
+        rgba(255, 255, 255, 0.46) 0%,
+        rgba(255, 255, 255, 0.18) 55%,
+        rgba(244, 194, 206, 0.22) 100%
       );
-      --glass-bg-strong: linear-gradient(
-        155deg,
-        rgba(255, 255, 255, 0.88) 0%,
-        rgba(252, 249, 247, 0.68) 100%
-      );
-      --glass-border: rgba(255, 255, 255, 0.82);
-      --glass-border-subtle: rgba(61, 38, 24, 0.08);
+      --glass-edge: rgba(255, 255, 255, 0.58);
       --glass-shadow:
-        0 20px 44px -16px rgba(45, 30, 20, 0.10),
-        0 2px 8px -2px rgba(45, 30, 20, 0.04),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95),
-        inset 0 -1px 2px rgba(110, 71, 43, 0.06);
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+        inset 1px 0 1px rgba(255, 255, 255, 0.45),
+        inset 0 -1.5px 2px rgba(47, 27, 14, 0.16),
+        inset -1px 0 1.5px rgba(244, 194, 206, 0.38),
+        0 20px 40px -16px rgba(20, 19, 18, 0.16);
 
-      --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -55,569 +54,471 @@
     html {
       scroll-behavior: smooth;
       font-family: var(--font-sf);
-      color: var(--ink-primary);
-      background-color: var(--bg-canvas);
+      color: var(--mono-ink);
+      background: var(--mono-bg);
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     body {
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      line-height: 1.5;
     }
 
-    /* Ambient Liquid Mesh Background */
-    .ambient-field {
+    /* High-Contrast Liquid Backdrop (Gives the transparent glass something real to refract) */
+    .refraction-canvas {
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
       pointer-events: none;
-      background:
-        radial-gradient(circle at 15% 10%, rgba(250, 213, 197, 0.45), transparent 45%),
-        radial-gradient(circle at 85% 18%, rgba(246, 199, 209, 0.38), transparent 42%),
-        radial-gradient(circle at 75% 78%, rgba(184, 132, 86, 0.14), transparent 48%),
-        radial-gradient(circle at 20% 85%, rgba(250, 213, 197, 0.32), transparent 46%),
-        var(--bg-canvas);
+      background-color: var(--mono-bg);
+      background-image:
+        linear-gradient(to right, rgba(20, 19, 18, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 19, 18, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
     }
 
-    .orb {
+    .liquid-blob {
       position: absolute;
-      border-radius: 50%;
-      filter: blur(64px);
-      opacity: 0.65;
-      animation: floatOrb 18s ease-in-out infinite alternate;
+      border-radius: 999px;
+      will-change: transform;
     }
 
-    .orb-1 {
-      width: 380px;
-      height: 380px;
-      background: radial-gradient(circle, var(--peach-pastel), transparent 70%);
-      top: -80px;
-      left: -60px;
+    .blob-brown {
+      width: 420px;
+      height: 420px;
+      top: 60px;
+      right: -90px;
+      background: radial-gradient(circle at 35% 35%, #8c5a37, #3d2413 72%);
+      opacity: 0.42;
+      filter: blur(28px);
+      animation: driftA 20s ease-in-out infinite alternate;
     }
 
-    .orb-2 {
+    .blob-peach {
+      width: 460px;
+      height: 460px;
+      top: -110px;
+      left: -80px;
+      background: radial-gradient(circle, #fad2c3 15%, rgba(250, 210, 195, 0.2) 72%);
+      opacity: 0.9;
+      filter: blur(24px);
+      animation: driftB 18s ease-in-out infinite alternate;
+    }
+
+    .blob-pink {
+      width: 440px;
+      height: 440px;
+      bottom: 8%;
+      left: 8%;
+      background: radial-gradient(circle, #f4c2ce 18%, rgba(244, 194, 206, 0.15) 74%);
+      opacity: 0.85;
+      filter: blur(26px);
+      animation: driftA 22s ease-in-out infinite alternate-reverse;
+    }
+
+    .blob-mono {
       width: 340px;
       height: 340px;
-      background: radial-gradient(circle, var(--pink-pastel), transparent 70%);
-      top: 24%;
-      right: -70px;
-      animation-delay: -6s;
+      bottom: 14%;
+      right: 6%;
+      background: radial-gradient(circle, rgba(28, 26, 24, 0.32), transparent 72%);
+      filter: blur(30px);
     }
 
-    .orb-3 {
-      width: 300px;
-      height: 300px;
-      background: radial-gradient(circle, rgba(110, 71, 43, 0.22), transparent 70%);
-      bottom: 6%;
-      left: 18%;
-      animation-delay: -11s;
+    .bg-watermark {
+      position: absolute;
+      top: 230px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(92px, 18vw, 220px);
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      color: rgba(47, 27, 14, 0.055);
+      white-space: nowrap;
+      user-select: none;
     }
 
-    @keyframes floatOrb {
+    @keyframes driftA {
       0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(28px, -24px) scale(1.06); }
+      100% { transform: translate(-34px, 28px) scale(1.07); }
     }
 
-    /* Liquid Glass Utility */
+    @keyframes driftB {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(36px, 22px) scale(1.05); }
+    }
+
+    /* Authentic Liquid Glass Surface */
     .liquid-glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(185%);
-      -webkit-backdrop-filter: blur(26px) saturate(185%);
-      border: 1px solid var(--glass-border);
+      position: relative;
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(210%) contrast(106%);
+      -webkit-backdrop-filter: blur(22px) saturate(210%) contrast(106%);
+      border: 1px solid var(--glass-edge);
       box-shadow: var(--glass-shadow);
+    }
+
+    /* Curved Glass Specular Glare Overlay */
+    .liquid-glass::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.05) 36%,
+        rgba(255, 255, 255, 0) 68%,
+        rgba(250, 210, 195, 0.22) 100%
+      );
     }
 
     .container {
       width: 100%;
-      max-width: 1040px;
+      max-width: 920px;
       margin: 0 auto;
       padding: 0 20px;
     }
 
-    /* Floating iOS Top Bar */
-    .nav-wrapper {
+    /* Floating Capsule Nav */
+    .topbar-wrap {
       position: sticky;
       top: 16px;
-      z-index: 50;
+      z-index: 40;
       padding: 0 16px;
-      margin-bottom: 28px;
     }
 
-    .navbar {
-      max-width: 1000px;
+    .topbar {
+      max-width: 900px;
       margin: 0 auto;
-      padding: 10px 12px 10px 20px;
+      padding: 9px 10px 9px 18px;
       border-radius: 999px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--ink-primary);
-      font-weight: 600;
-      font-size: 16px;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-mark {
-      width: 32px;
-      height: 32px;
-      border-radius: 11px;
-      background: linear-gradient(145deg, var(--tea-brown), var(--tea-dark));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      box-shadow:
-        0 6px 14px rgba(61, 38, 24, 0.24),
-        inset 0 1px 1px rgba(255, 255, 255, 0.35);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-      color: var(--ink-secondary);
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.2s ease;
-    }
-
-    .nav-links a:hover {
-      color: var(--ink-primary);
-    }
-
-    /* Buttons */
-    .btn-primary {
-      appearance: none;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      font-family: var(--font-sf);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: #fff;
-      text-decoration: none;
-      background: linear-gradient(180deg, #4b301f 0%, var(--tea-dark) 100%);
-      box-shadow:
-        0 10px 22px -6px rgba(61, 38, 24, 0.38),
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.28);
-      transition: transform 0.25s var(--ease-spring), box-shadow 0.25s var(--ease-spring);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1.5px);
-      box-shadow:
-        0 14px 26px -6px rgba(61, 38, 24, 0.44),
-        inset 0 1px 0.5px rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.97);
-    }
-
-    .btn-glass {
-      appearance: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-family: var(--font-sf);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink-primary);
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 6px 16px rgba(23, 22, 21, 0.05);
-      transition: transform 0.25s var(--ease-spring), background 0.2s ease;
-    }
-
-    .btn-glass:hover {
-      background: rgba(255, 255, 255, 0.9);
-      transform: translateY(-1.5px);
-    }
-
-    .cart-pill-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 6px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--peach-pastel), var(--pink-pastel));
-      color: var(--tea-dark);
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* Hero Section */
-    .hero {
-      padding: 20px 0 44px;
-    }
-
-    .hero-card {
-      border-radius: 34px;
-      padding: 44px;
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 36px;
-      align-items: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      top: -40%;
-      right: -10%;
-      width: 360px;
-      height: 360px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(250, 213, 197, 0.55), rgba(246, 199, 209, 0.22), transparent 70%);
-      pointer-events: none;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      color: var(--tea-brown);
-      background: linear-gradient(135deg, rgba(250, 213, 197, 0.55), rgba(246, 199, 209, 0.45));
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      margin-bottom: 18px;
-    }
-
-    .eyebrow-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--tea-brown);
-    }
-
-    .hero h1 {
-      font-size: clamp(32px, 4.6vw, 48px);
-      font-weight: 700;
-      line-height: 1.08;
-      letter-spacing: -0.035em;
-      color: var(--ink-primary);
-      margin-bottom: 16px;
-    }
-
-    .hero h1 span {
-      background: linear-gradient(120deg, var(--tea-dark) 10%, var(--tea-brown) 65%, #9a654a 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      font-size: 16px;
-      color: var(--ink-secondary);
-      max-width: 48ch;
-      margin-bottom: 28px;
-      line-height: 1.6;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
       gap: 12px;
     }
 
-    .hero-actions .btn-primary {
-      padding: 13px 22px;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--mono-ink);
+      font-weight: 700;
       font-size: 15px;
+      letter-spacing: -0.025em;
     }
 
-    /* Right Hero Glass Preview Widget */
-    .hero-widget {
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.72), rgba(250, 213, 197, 0.28));
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      border-radius: 26px;
-      padding: 22px;
-      box-shadow:
-        0 18px 36px -14px rgba(61, 38, 24, 0.12),
-        inset 0 1px 1px rgba(255, 255, 255, 0.9);
-      position: relative;
-      z-index: 1;
-    }
-
-    .widget-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(61, 38, 24, 0.07);
-    }
-
-    .widget-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-primary);
-    }
-
-    .widget-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.8);
-      color: var(--tea-brown);
-    }
-
-    .widget-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .widget-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.58);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-    }
-
-    .widget-item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .swatch-dot {
-      width: 12px;
-      height: 12px;
+    .brand-dot {
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      flex-shrink: 0;
+      background: linear-gradient(145deg, var(--tea-brown), var(--tea-espresso));
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.5), 0 4px 10px rgba(47, 27, 14, 0.25);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
     }
 
-    .widget-item-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-primary);
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .widget-item-price {
-      font-size: 13px;
+    .nav-pill {
+      text-decoration: none;
+      color: var(--mono-ink);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .nav-pill:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* Buttons */
+    .btn-order {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: var(--font-sf);
+      font-size: 13.5px;
       font-weight: 600;
-      color: var(--tea-brown);
+      letter-spacing: -0.01em;
+      color: #fff;
+      text-decoration: none;
+      background: linear-gradient(180deg, #3c2415 0%, #22140b 100%);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+        0 8px 20px -6px rgba(34, 20, 11, 0.45);
+      transition: transform 0.25s var(--spring);
+    }
+
+    .btn-order:hover {
+      transform: translateY(-1.5px);
+    }
+
+    .btn-order:active {
+      transform: scale(0.97);
+    }
+
+    .count-chip {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--peach-pastel), var(--pink-pastel));
+      color: var(--tea-espresso);
       font-variant-numeric: tabular-nums;
     }
 
-    /* Section Headings */
-    .section {
-      padding: 36px 0;
+    .btn-clear-glass {
+      appearance: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-family: var(--font-sf);
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--mono-ink);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.8);
+      transition: background 0.2s ease, transform 0.25s var(--spring);
     }
 
-    .section-head {
+    .btn-clear-glass:hover {
+      background: rgba(255, 255, 255, 0.42);
+      transform: translateY(-1.5px);
+    }
+
+    /* Compact Editorial Header (Zero SaaS Clutter) */
+    .header-block {
+      padding: 52px 0 32px;
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 16px;
-      margin-bottom: 24px;
     }
 
-    .section-head h2 {
-      font-size: 26px;
+    .meta-strip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--tea-espresso);
+    }
+
+    .header-block h1 {
+      font-size: clamp(38px, 6.2vw, 62px);
       font-weight: 700;
-      letter-spacing: -0.03em;
-      color: var(--ink-primary);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      color: var(--mono-ink);
     }
 
-    .section-head p {
-      font-size: 14px;
-      color: var(--ink-secondary);
+    .header-block h1 span {
+      color: var(--tea-brown);
+    }
+
+    .header-sub {
+      font-size: 16px;
+      color: var(--mono-sub);
+      max-width: 44ch;
+      line-height: 1.5;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* Section Title */
+    .section-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 22px 0 14px;
+    }
+
+    .section-label h2 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-label span {
+      font-size: 13px;
+      color: var(--mono-sub);
+      font-weight: 500;
     }
 
     /* Menu Grid */
     .menu-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
+      gap: 16px;
     }
 
-    .menu-card {
+    .drink-card {
       border-radius: 28px;
-      padding: 22px;
+      padding: 20px;
       display: flex;
-      gap: 18px;
-      align-items: center;
-      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring);
-      position: relative;
-    }
-
-    .menu-card:hover {
-      transform: translateY(-3px);
-      box-shadow:
-        0 24px 48px -16px rgba(61, 38, 24, 0.14),
-        inset 0 1px 1px rgba(255, 255, 255, 1);
-    }
-
-    /* Minimalist Cup Illustration */
-    .cup-visual {
-      width: 78px;
-      height: 92px;
-      border-radius: 20px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      position: relative;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
-    }
-
-    .cup-original {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.8), rgba(184, 132, 86, 0.26));
-    }
-
-    .cup-lychee {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.85), rgba(250, 213, 197, 0.55));
-    }
-
-    .cup-mango {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.82), rgba(246, 206, 158, 0.52));
-    }
-
-    .cup-strawberry {
-      background: linear-gradient(165deg, rgba(255, 255, 255, 0.84), rgba(246, 199, 209, 0.58));
-    }
-
-    .menu-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .menu-top {
-      display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 6px;
+      gap: 18px;
+      transition: transform 0.3s var(--spring), background 0.25s ease;
     }
 
-    .menu-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(250, 213, 197, 0.45);
-      color: var(--tea-brown);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+    .drink-card:not(.sold-out):hover {
+      transform: translateY(-3px);
+      background: var(--glass-surface-deep);
     }
 
-    .menu-size {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-muted);
+    .drink-card.sold-out {
+      opacity: 0.62;
     }
 
-    .menu-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
-      margin-bottom: 4px;
-    }
-
-    .menu-desc {
-      font-size: 13px;
-      color: var(--ink-secondary);
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .menu-footer {
+    .drink-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .menu-price {
-      font-size: 17px;
+    .drink-swatch {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+    }
+
+    .status-ready {
+      background: rgba(250, 210, 195, 0.45);
+      color: var(--tea-espresso);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .status-soldout {
+      background: rgba(20, 19, 18, 0.1);
+      color: var(--mono-ink);
+      border: 1px solid rgba(20, 19, 18, 0.14);
+    }
+
+    .drink-name {
+      font-size: 18px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--tea-dark);
-      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
     }
 
-    .qty-control {
+    .drink-note {
+      font-size: 13px;
+      color: var(--mono-sub);
+      line-height: 1.45;
+    }
+
+    .drink-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.42);
+    }
+
+    .drink-price {
+      font-size: 17px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Glass Stepper */
+    .stepper {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px;
+      gap: 6px;
+      padding: 3px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 4px 12px rgba(23, 22, 21, 0.05);
+      background: rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.75);
     }
 
-    .qty-btn {
+    .step-btn {
       width: 28px;
       height: 28px;
       border-radius: 50%;
       border: none;
       cursor: pointer;
-      display: grid;
-      place-items: center;
       font-family: var(--font-sf);
       font-size: 15px;
       font-weight: 600;
-      color: var(--ink-primary);
-      background: rgba(23, 22, 21, 0.05);
-      transition: background 0.15s ease, transform 0.15s ease;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.45);
+      color: var(--mono-ink);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .qty-btn:hover {
-      background: rgba(23, 22, 21, 0.1);
+    .step-btn:hover {
+      background: rgba(255, 255, 255, 0.75);
     }
 
-    .qty-btn.add-primary {
-      background: var(--tea-dark);
+    .step-btn.plus {
+      background: var(--tea-espresso);
       color: #fff;
     }
 
-    .qty-btn.add-primary:hover {
+    .step-btn.plus:hover {
       background: var(--tea-brown);
     }
 
-    .qty-val {
+    .step-qty {
       min-width: 18px;
       text-align: center;
       font-size: 13px;
@@ -625,542 +526,497 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Bento Highlights */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .bento-card {
-      border-radius: 26px;
-      padding: 24px;
-    }
-
-    .bento-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 13px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 16px;
-      color: var(--tea-dark);
-      background: linear-gradient(135deg, rgba(250, 213, 197, 0.65), rgba(246, 199, 209, 0.45));
-      border: 1px solid rgba(255, 255, 255, 0.85);
-    }
-
-    .bento-card h3 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-
-    .bento-card p {
-      font-size: 13.5px;
-      color: var(--ink-secondary);
-      line-height: 1.5;
-    }
-
-    /* OTW Order Banner */
-    .cta-banner {
-      border-radius: 32px;
-      padding: 34px 36px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.82) 0%,
-        rgba(250, 213, 197, 0.42) 55%,
-        rgba(246, 199, 209, 0.38) 100%
-      );
-    }
-
-    .cta-banner h2 {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 6px;
-    }
-
-    .cta-banner p {
-      font-size: 14px;
-      color: var(--ink-secondary);
-      max-width: 48ch;
-    }
-
-    /* Footer */
-    footer {
-      padding: 28px 0 96px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    footer strong {
-      color: var(--ink-secondary);
-      font-weight: 600;
-    }
-
-    /* Floating Bottom Dock (when cart has items) */
-    .floating-dock {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translate(-50%, 130%);
-      z-index: 60;
-      width: calc(100% - 32px);
-      max-width: 520px;
-      padding: 12px 14px 12px 20px;
+    .soldout-pill {
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(29, 24, 21, 0.86);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 40px rgba(23, 22, 21, 0.28);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: transform 0.35s var(--ease-spring);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mono-sub);
+      background: rgba(20, 19, 18, 0.07);
+      border: 1px solid rgba(20, 19, 18, 0.1);
+      user-select: none;
     }
 
-    .floating-dock.visible {
-      transform: translate(-50%, 0);
+    /* Checkout & QRIS Split Panel */
+    .checkout-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
     }
 
-    .dock-meta {
+    .panel-card {
+      border-radius: 30px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
-    }
-
-    .dock-label {
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.65);
-    }
-
-    .dock-total {
-      font-size: 15px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dock-btn {
-      appearance: none;
-      border: none;
-      cursor: pointer;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-family: var(--font-sf);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--tea-dark);
-      background: linear-gradient(135deg, var(--peach-pastel), var(--pink-pastel));
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: transform 0.2s var(--ease-spring);
-    }
-
-    .dock-btn:hover {
-      transform: scale(1.03);
-    }
-
-    /* iOS Liquid Glass Order Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(23, 22, 21, 0.32);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
-    }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      max-width: 460px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 32px;
-      padding: 26px;
-      background: var(--glass-bg-strong);
-      backdrop-filter: blur(34px) saturate(200%);
-      -webkit-backdrop-filter: blur(34px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow: 0 30px 60px -15px rgba(23, 22, 21, 0.25);
-      transform: translateY(18px) scale(0.98);
-      transition: transform 0.32s var(--ease-spring);
-    }
-
-    .modal-backdrop.open .modal-sheet {
-      transform: translateY(0) scale(1);
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      gap: 18px;
     }
 
-    .modal-header h3 {
-      font-size: 20px;
+    .panel-title {
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.025em;
+      margin-bottom: 4px;
     }
 
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      background: rgba(23, 22, 21, 0.06);
-      color: var(--ink-primary);
+    .panel-desc {
+      font-size: 13.5px;
+      color: var(--mono-sub);
     }
 
-    .order-items-box {
+    /* Order Form Inside Glass */
+    .field-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 18px;
+      gap: 12px;
     }
 
-    .order-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-    }
-
-    .order-row-title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .order-row-sub {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-group label {
+    .field label {
       display: block;
       font-size: 12px;
       font-weight: 600;
-      color: var(--ink-secondary);
-      margin-bottom: 6px;
+      color: var(--mono-sub);
+      margin-bottom: 5px;
     }
 
-    .glass-input {
+    .glass-field {
       width: 100%;
       padding: 11px 14px;
-      border-radius: 15px;
-      border: 1px solid rgba(61, 38, 24, 0.12);
-      background: rgba(255, 255, 255, 0.78);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       font-family: var(--font-sf);
       font-size: 14px;
-      color: var(--ink-primary);
+      color: var(--mono-ink);
       outline: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
-    .glass-input:focus {
+    .glass-field::placeholder {
+      color: var(--mono-muted);
+    }
+
+    .glass-field:focus {
+      background: rgba(255, 255, 255, 0.58);
       border-color: var(--tea-brown);
-      background: #fff;
     }
 
-    .pill-options {
+    .segment-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .opt-pill {
+    .seg-btn {
       padding: 7px 12px;
       border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.25);
+      font-family: var(--font-sf);
       font-size: 12.5px;
-      font-weight: 500;
-      border: 1px solid rgba(61, 38, 24, 0.1);
-      background: rgba(255, 255, 255, 0.65);
-      color: var(--ink-secondary);
+      font-weight: 600;
+      color: var(--mono-ink);
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .opt-pill.active {
-      background: var(--tea-dark);
+    .seg-btn.active {
+      background: var(--tea-espresso);
       color: #fff;
-      border-color: var(--tea-dark);
+      border-color: var(--tea-espresso);
     }
 
-    .modal-summary {
+    .order-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 13.5px;
+    }
+
+    .order-line-item {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      padding: 14px 0;
-      margin: 14px 0;
-      border-top: 1px solid rgba(61, 38, 24, 0.08);
-      border-bottom: 1px solid rgba(61, 38, 24, 0.08);
-    }
-
-    .modal-summary span:first-child {
-      font-size: 14px;
-      color: var(--ink-secondary);
-      font-weight: 500;
-    }
-
-    .modal-summary span:last-child {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--tea-dark);
       font-variant-numeric: tabular-nums;
     }
 
-    .modal-actions {
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(20, 19, 18, 0.08);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* QRIS Card */
+    .qris-box {
+      border-radius: 22px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
     }
 
-    .modal-actions .btn-primary,
-    .modal-actions .btn-glass {
+    .qris-head {
       width: 100%;
-      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(20, 19, 18, 0.08);
     }
 
-    /* Responsive */
-    @media (max-width: 840px) {
-      .hero-card {
-        grid-template-columns: 1fr;
-        padding: 30px 24px;
-      }
-
-      .menu-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .bento-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .cta-banner {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 28px 24px;
-      }
+    .qris-logo {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: var(--mono-ink);
     }
 
-    @media (max-width: 600px) {
-      .nav-links {
+    .qris-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(250, 210, 195, 0.55);
+      color: var(--tea-espresso);
+    }
+
+    .qr-frame {
+      width: 176px;
+      height: 176px;
+      padding: 10px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(20, 19, 18, 0.08);
+      display: grid;
+      place-items: center;
+      cursor: zoom-in;
+      transition: transform 0.25s var(--spring);
+    }
+
+    .qr-frame:hover {
+      transform: scale(1.03);
+    }
+
+    .qris-merchant {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--mono-ink);
+    }
+
+    .qris-nmid {
+      font-size: 11px;
+      color: var(--mono-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .qris-amount-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(47, 27, 14, 0.08);
+      color: var(--tea-espresso);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 88px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--mono-sub);
+    }
+
+    /* Floating Glass Dock */
+    .floating-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translate(-50%, 140%);
+      z-index: 50;
+      width: calc(100% - 32px);
+      max-width: 480px;
+      padding: 10px 12px 10px 18px;
+      border-radius: 999px;
+      background: rgba(26, 20, 16, 0.72);
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.35),
+        0 20px 40px rgba(20, 19, 18, 0.28);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.35s var(--spring);
+    }
+
+    .floating-dock.show {
+      transform: translate(-50%, 0);
+    }
+
+    .dock-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dock-info small {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .dock-info strong {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dock-cta {
+      border: none;
+      cursor: pointer;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-family: var(--font-sf);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--tea-espresso);
+      background: linear-gradient(135deg, var(--peach-pastel), var(--pink-pastel));
+    }
+
+    /* QRIS Fullscreen Lightbox */
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(20, 19, 18, 0.36);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .qr-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .qr-modal-card {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 30px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .menu-grid,
+      .checkout-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-pill.hide-mobile {
         display: none;
-      }
-
-      .menu-card {
-        padding: 18px;
-        gap: 14px;
-      }
-
-      .cup-visual {
-        width: 68px;
-        height: 82px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="ambient-field" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
+  <!-- High-Contrast Refraction Layer -->
+  <div class="refraction-canvas" aria-hidden="true">
+    <div class="blob-peach liquid-blob"></div>
+    <div class="blob-brown liquid-blob"></div>
+    <div class="blob-pink liquid-blob"></div>
+    <div class="blob-mono liquid-blob"></div>
+    <div class="bg-watermark">ES TEH GACOR</div>
   </div>
 
-  <!-- Floating Glass Navbar -->
-  <div class="nav-wrapper">
-    <nav class="navbar liquid-glass">
+  <!-- Floating Liquid Glass Navbar -->
+  <div class="topbar-wrap">
+    <header class="topbar liquid-glass">
       <a href="#" class="brand">
-        <span class="brand-mark">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 3h12l-1.5 16.5a2 2 0 0 1-2 1.5h-5a2 2 0 0 1-2-1.5L6 3z"/>
-            <path d="M5 3h14"/>
-            <path d="M12 3v5"/>
-          </svg>
-        </span>
+        <span class="brand-dot">G</span>
         <span>Es Teh Gacor</span>
       </a>
 
-      <div class="nav-links">
-        <a href="#menu">Menu</a>
-        <a href="#racikan">Keunggulan</a>
-        <a href="#order">Cara Order</a>
+      <div class="nav-group">
+        <a href="#menu" class="nav-pill hide-mobile">Menu</a>
+        <a href="#qris" class="nav-pill">QRIS</a>
+        <a href="#otw-order" class="btn-order">
+          <span>OTW Order</span>
+          <span class="count-chip" id="navCount">0</span>
+        </a>
       </div>
-
-      <button class="btn-primary" onclick="openOrderModal()">
-        <span>OTW Order</span>
-        <span class="cart-pill-count" id="navCartCount">0</span>
-      </button>
-    </nav>
+    </header>
   </div>
 
   <main class="container">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="hero-card liquid-glass">
-        <div>
-          <div class="eyebrow">
-            <span class="eyebrow-dot"></span>
-            <span>Fresh Brewed • Ukuran Cup 16 oz</span>
-          </div>
-          <h1>Segarnya Teh Seduh Asli, <span>Tanpa Basa-Basi.</span></h1>
-          <p>
-            Racikan daun teh pilihan dengan takaran gula dan es yang pas. Mulai dari klasik original sampai paduan Yakult & buah yang bikin fokus balik lagi.
-          </p>
-          <div class="hero-actions">
-            <button class="btn-primary" onclick="openOrderModal()">
-              <span>OTW Order Sekarang</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 17L17 7"/>
-                <path d="M7 7h10v10"/>
-              </svg>
-            </button>
-            <a href="#menu" class="btn-glass">Lihat Daftar Menu</a>
-          </div>
-        </div>
-
-        <!-- Quick Menu Glass Widget -->
-        <div class="hero-widget">
-          <div class="widget-header">
-            <span class="widget-title">Daftar Harga Hari Ini</span>
-            <span class="widget-badge">Ready Cup 16 oz</span>
-          </div>
-          <div class="widget-list">
-            <div class="widget-item">
-              <div class="widget-item-left">
-                <span class="swatch-dot" style="background: #8c5e3c;"></span>
-                <span class="widget-item-name">Es Teh Original</span>
-              </div>
-              <span class="widget-item-price">Rp4.000</span>
-            </div>
-            <div class="widget-item">
-              <div class="widget-item-left">
-                <span class="swatch-dot" style="background: #f3c1b2;"></span>
-                <span class="widget-item-name">Es Teh Lychee</span>
-              </div>
-              <span class="widget-item-price">Rp7.000</span>
-            </div>
-            <div class="widget-item">
-              <div class="widget-item-left">
-                <span class="swatch-dot" style="background: #e5b378;"></span>
-                <span class="widget-item-name">Es Teh Yakult Mangga</span>
-              </div>
-              <span class="widget-item-price">Rp7.000</span>
-            </div>
-            <div class="widget-item">
-              <div class="widget-item-left">
-                <span class="swatch-dot" style="background: #eb9fb0;"></span>
-                <span class="widget-item-name">Es Teh Yakult Strawberry</span>
-              </div>
-              <span class="widget-item-price">Rp7.000</span>
-            </div>
-          </div>
-        </div>
+    <!-- Clean Editorial Header -->
+    <section class="header-block">
+      <div class="meta-strip liquid-glass">
+        <span>Cup 16 oz • Fresh Brewed</span>
+      </div>
+      <h1>Es Teh <span>Gacor.</span></h1>
+      <p class="header-sub">
+        Teh seduh asli dengan takaran es dan gula pas. Pilih varian yang masih tersedia hari ini, langsung OTW Order atau scan QRIS di tempat.
+      </p>
+      <div class="header-actions">
+        <a href="#otw-order" class="btn-order" style="padding: 11px 20px; font-size: 14px;">
+          <span>OTW Order Sekarang</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17L17 7"/>
+            <path d="M7 7h10v10"/>
+          </svg>
+        </a>
+        <a href="#qris" class="btn-clear-glass">Scan QRIS</a>
       </div>
     </section>
 
     <!-- Menu Section -->
-    <section class="section" id="menu">
-      <div class="section-head">
-        <div>
-          <h2>Menu Es Teh Gacor</h2>
-          <p>Pilih varian favoritmu, atur jumlah, lalu klik OTW Order.</p>
-        </div>
+    <section id="menu">
+      <div class="section-label">
+        <h2>Daftar Menu</h2>
+        <span>2 Tersedia • 2 Habis</span>
       </div>
 
       <div class="menu-grid" id="menuGrid"></div>
     </section>
 
-    <!-- Keunggulan -->
-    <section class="section" id="racikan">
-      <div class="section-head">
+    <!-- OTW Order + QRIS Section -->
+    <section class="checkout-grid" id="otw-order">
+      <!-- OTW Order Glass Card -->
+      <div class="panel-card liquid-glass">
         <div>
-          <h2>Kenapa Es Teh Gacor?</h2>
-          <p>Simpel, dingin, dan pas di kantong mahasiswa.</p>
+          <h2 class="panel-title">OTW Order</h2>
+          <p class="panel-desc">Isi detail singkat, pesanan langsung diformat ke WhatsApp.</p>
+        </div>
+
+        <div class="field-stack">
+          <div class="order-lines" id="orderSummaryBox"></div>
+
+          <div class="field">
+            <label>Takaran Es & Gula</label>
+            <div class="segment-row" id="tasteOptions">
+              <button type="button" class="seg-btn active" data-val="Normal">Normal</button>
+              <button type="button" class="seg-btn" data-val="Less Ice">Less Ice</button>
+              <button type="button" class="seg-btn" data-val="Less Sugar">Less Sugar</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Metode Bayar</label>
+            <div class="segment-row" id="payOptions">
+              <button type="button" class="seg-btn active" data-val="QRIS">QRIS</button>
+              <button type="button" class="seg-btn" data-val="Cash / COD">Cash / COD</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="custName">Nama Pemesan</label>
+            <input id="custName" type="text" class="glass-field" placeholder="Contoh: Daffa" />
+          </div>
+
+          <div class="field">
+            <label for="custSpot">Lokasi COD / Kelas</label>
+            <input id="custSpot" type="text" class="glass-field" placeholder="Contoh: Lobby / Kantin Kampus" />
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn-order" style="width: 100%; justify-content: center; padding: 13px;" onclick="submitWhatsApp()">
+            <span>Kirim OTW Order via WhatsApp</span>
+          </button>
+          <button type="button" class="btn-clear-glass" id="copyBtn" style="width: 100%; justify-content: center;" onclick="copyOrder()">
+            Salin Format Pesanan
+          </button>
         </div>
       </div>
 
-      <div class="bento-grid">
-        <div class="bento-card liquid-glass">
-          <div class="bento-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 3h12l-1.4 16.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8L6 3z"/>
-              <path d="M6 8h12"/>
-            </svg>
-          </div>
-          <h3>Porsi Cup 16 oz</h3>
-          <p>Ukuran cup pas dan lega buat nemenin kelas pagi, nugas siang, sampai nongkrong sore.</p>
-        </div>
-
-        <div class="bento-card liquid-glass">
-          <div class="bento-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v6"/>
-              <path d="M5 10c2.5 0 4.5 2 7 2s4.5-2 7-2"/>
-              <path d="M4 15c2.5 0 4.5 2 8 2s5.5-2 8-2"/>
-            </svg>
-          </div>
-          <h3>Seduhan Pekat & Wangi</h3>
-          <p>Menggunakan racikan teh seduh asli dengan aroma khas, tidak hambar saat es mencair.</p>
-        </div>
-
-        <div class="bento-card liquid-glass">
-          <div class="bento-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
-          </div>
-          <h3>Harga Ramah Kantong</h3>
-          <p>Mulai Rp4.000 untuk varian Original dan Rp7.000 untuk semua varian buah & Yakult.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Bottom OTW Order Banner -->
-    <section class="section" id="order">
-      <div class="cta-banner liquid-glass">
+      <!-- QRIS Glass Card -->
+      <div class="panel-card liquid-glass" id="qris">
         <div>
-          <h2>Haus di Tengah Jam Kuliah?</h2>
-          <p>Langsung pilih cup-mu sekarang, pesanan otomatis dirangkum dan siap dikirim via WhatsApp.</p>
+          <h2 class="panel-title">Pembayaran QRIS</h2>
+          <p class="panel-desc">Tap kode QR untuk memperbesar saat scan pembayaran.</p>
         </div>
-        <button class="btn-primary" onclick="openOrderModal()" style="padding: 14px 24px; font-size: 15px;">
-          <span>Buka OTW Order</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14"/>
-            <path d="M13 6l6 6-6 6"/>
-          </svg>
+
+        <div class="qris-box">
+          <div class="qris-head">
+            <span class="qris-logo">QRIS</span>
+            <span class="qris-tag">All E-Wallet & M-Banking</span>
+          </div>
+
+          <!-- Ganti isi .qr-frame dengan <img src="qris.png" alt="QRIS Es Teh Gacor" style="width:100%;height:100%;object-fit:contain;" /> jika pakai gambar QRIS asli -->
+          <div class="qr-frame" onclick="openQrZoom()" title="Tap untuk perbesar QRIS">
+            <svg width="152" height="152" viewBox="0 0 152 152" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Top-Left Finder -->
+              <rect x="8" y="8" width="40" height="40" rx="8" stroke="#2f1b0e" stroke-width="6"/>
+              <rect x="19" y="19" width="18" height="18" rx="4" fill="#2f1b0e"/>
+              <!-- Top-Right Finder -->
+              <rect x="104" y="8" width="40" height="40" rx="8" stroke="#2f1b0e" stroke-width="6"/>
+              <rect x="115" y="19" width="18" height="18" rx="4" fill="#2f1b0e"/>
+              <!-- Bottom-Left Finder -->
+              <rect x="8" y="104" width="40" height="40" rx="8" stroke="#2f1b0e" stroke-width="6"/>
+              <rect x="19" y="115" width="18" height="18" rx="4" fill="#2f1b0e"/>
+              <!-- Data Modules -->
+              <rect x="60" y="10" width="8" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="74" y="10" width="16" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="60" y="24" width="16" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="84" y="24" width="8" height="18" rx="2" fill="#2f1b0e"/>
+              <rect x="60" y="40" width="8" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="10" y="60" width="18" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="36" y="60" width="12" height="16" rx="2" fill="#2f1b0e"/>
+              <rect x="10" y="76" width="8" height="16" rx="2" fill="#2f1b0e"/>
+              <rect x="24" y="84" width="16" height="8" rx="2" fill="#2f1b0e"/>
+              <!-- Center Badge -->
+              <rect x="58" y="58" width="36" height="36" rx="10" fill="#fad2c3" stroke="#2f1b0e" stroke-width="2.5"/>
+              <text x="76" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="800" fill="#2f1b0e">ETG</text>
+              <!-- Bottom-Right Modules -->
+              <rect x="104" y="60" width="14" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="126" y="60" width="16" height="16" rx="2" fill="#2f1b0e"/>
+              <rect x="104" y="76" width="8" height="18" rx="2" fill="#2f1b0e"/>
+              <rect x="118" y="84" width="24" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="60" y="104" width="16" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="84" y="104" width="8" height="18" rx="2" fill="#2f1b0e"/>
+              <rect x="60" y="120" width="8" height="22" rx="2" fill="#2f1b0e"/>
+              <rect x="74" y="134" width="22" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="104" y="104" width="18" height="18" rx="4" fill="#2f1b0e"/>
+              <rect x="130" y="104" width="12" height="8" rx="2" fill="#2f1b0e"/>
+              <rect x="130" y="120" width="12" height="22" rx="2" fill="#2f1b0e"/>
+              <rect x="104" y="134" width="18" height="8" rx="2" fill="#2f1b0e"/>
+            </svg>
+          </div>
+
+          <div>
+            <div class="qris-merchant">ES TEH GACOR</div>
+            <div class="qris-nmid">NMID: ID1026004829104</div>
+          </div>
+
+          <div class="qris-amount-pill" id="qrisNominal">Nominal: Rp0</div>
+        </div>
+
+        <button type="button" class="btn-clear-glass" style="width: 100%; justify-content: center;" onclick="openQrZoom()">
+          Perbesar QRIS
         </button>
       </div>
     </section>
@@ -1168,300 +1024,261 @@
 
   <footer>
     <div class="container">
-      <p><strong>Es Teh Gacor</strong> — Tugas Kewirausahaan • Kelompok 4 Imperium</p>
+      Es Teh Gacor • Kelompok 4 Imperium
     </div>
   </footer>
 
-  <!-- Floating Bottom Cart Dock -->
+  <!-- Floating Glass Dock -->
   <div class="floating-dock" id="floatingDock">
-    <div class="dock-meta">
-      <span class="dock-label" id="dockCountLabel">0 Cup dipilih</span>
-      <span class="dock-total" id="dockTotalLabel">Rp0</span>
+    <div class="dock-info">
+      <small id="dockCupText">0 Cup dipilih</small>
+      <strong id="dockTotalText">Rp0</strong>
     </div>
-    <button class="dock-btn" onclick="openOrderModal()">
-      <span>OTW Order</span>
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 12h14"/>
-        <path d="M13 6l6 6-6 6"/>
-      </svg>
-    </button>
+    <a href="#otw-order" class="dock-cta" style="text-decoration: none;">OTW Order</a>
   </div>
 
-  <!-- OTW Order Modal -->
-  <div class="modal-backdrop" id="orderModal" onclick="handleBackdropClick(event)">
-    <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header">
-        <h3 id="modalTitle">OTW Order</h3>
-        <button class="close-btn" onclick="closeOrderModal()" aria-label="Tutup">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 6L6 18"/>
-            <path d="M6 6l12 12"/>
-          </svg>
-        </button>
+  <!-- Fullscreen QRIS Zoom Modal -->
+  <div class="qr-modal" id="qrModal" onclick="closeQrZoom(event)">
+    <div class="qr-modal-card liquid-glass" style="background: rgba(255, 255, 255, 0.72);">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+        <strong style="font-size: 16px;">QRIS Es Teh Gacor</strong>
+        <button type="button" class="step-btn" onclick="document.getElementById('qrModal').classList.remove('open')">✕</button>
       </div>
-
-      <div class="order-items-box" id="modalItemsList"></div>
-
-      <div class="form-group">
-        <label>Takaran Es & Manis</label>
-        <div class="pill-options" id="iceOptions">
-          <button type="button" class="opt-pill active" data-val="Normal Ice & Sugar">Normal</button>
-          <button type="button" class="opt-pill" data-val="Less Ice">Less Ice</button>
-          <button type="button" class="opt-pill" data-val="Less Sugar">Less Sugar</button>
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label for="buyerName">Nama Pemesan</label>
-        <input type="text" id="buyerName" class="glass-input" placeholder="Contoh: Daffa / Kelas 12.1A" />
-      </div>
-
-      <div class="form-group">
-        <label for="buyerLocation">Titik Antar / COD</label>
-        <input type="text" id="buyerLocation" class="glass-input" placeholder="Contoh: Lobby Kampus / Kantin" />
-      </div>
-
-      <div class="modal-summary">
-        <span>Total Pembayaran</span>
-        <span id="modalTotal">Rp0</span>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" onclick="sendWhatsAppOrder()">
-          <span>Kirim OTW Order via WhatsApp</span>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 17L17 7"/>
-            <path d="M7 7h10v10"/>
-          </svg>
-        </button>
-        <button type="button" class="btn-glass" id="copyOrderBtn" onclick="copyOrderSummary()">
-          Salin Teks Pesanan
-        </button>
-      </div>
+      <div id="zoomQrTarget" style="background: #fff; padding: 16px; border-radius: 20px; display: grid; place-items: center; margin-bottom: 12px;"></div>
+      <div class="qris-amount-pill" id="modalQrNominal" style="display: inline-block; margin-bottom: 8px;">Nominal: Rp0</div>
+      <p style="font-size: 12px; color: var(--mono-sub);">Tunjukkan bukti transfer saat pengambilan cup.</p>
     </div>
   </div>
 
   <script>
-    // Ganti nomor WhatsApp tujuan di bawah ini (gunakan format 628xxx)
-    const WHATSAPP_NUMBER = "6281234567890";
+    // Ganti nomor WhatsApp tujuan (format 628xxx)
+    const WA_NUMBER = "6281234567890";
 
-    const MENU_ITEMS = [
+    const DRINKS = [
       {
         id: "original",
         name: "Es Teh Original",
         price: 4000,
-        tag: "Klasik",
-        desc: "Es batu, teh, gula. Seduhan teh pekat klasik dengan manis seimbang.",
-        visualClass: "cup-original",
-        accent: "#8c5e3c"
+        note: "Es batu, teh seduh pekat, gula.",
+        tint: "rgba(94, 59, 34, 0.24)",
+        dot: "#5e3b22",
+        inStock: true
       },
       {
         id: "lychee",
         name: "Es Teh Lychee",
         price: 7000,
-        tag: "Favorit",
-        desc: "Perpaduan teh seduh harum dengan manis segar buah leci yang ringan.",
-        visualClass: "cup-lychee",
-        accent: "#e8a598"
+        note: "Teh seduh wangi dengan manis segar leci.",
+        tint: "rgba(250, 210, 195, 0.55)",
+        dot: "#e6a08e",
+        inStock: true
       },
       {
         id: "yakult-mangga",
         name: "Es Teh Yakult Mangga",
         price: 7000,
-        tag: "Segar",
-        desc: "Sensasi asam-manis mangga segar dan Yakult yang creamy dalam satu cup.",
-        visualClass: "cup-mango",
-        accent: "#dfa25c"
+        note: "Perpaduan teh, mangga, dan Yakult.",
+        tint: "rgba(250, 210, 195, 0.35)",
+        dot: "#d99b52",
+        inStock: false
       },
       {
         id: "yakult-strawberry",
         name: "Es Teh Yakult Strawberry",
         price: 7000,
-        tag: "Best Seller",
-        desc: "Kesegaran stroberi berpadu teh dingin dan Yakult yang lembut.",
-        visualClass: "cup-strawberry",
-        accent: "#e2889c"
+        note: "Perpaduan teh, stroberi, dan Yakult.",
+        tint: "rgba(244, 194, 206, 0.45)",
+        dot: "#de8298",
+        inStock: false
       }
     ];
 
     const cart = {
       original: 0,
-      lychee: 0,
-      "yakult-mangga": 0,
-      "yakult-strawberry": 0
+      lychee: 0
     };
 
-    let selectedPreference = "Normal Ice & Sugar";
+    let selectedTaste = "Normal";
+    let selectedPayment = "QRIS";
 
-    function formatRupiah(num) {
-      return "Rp" + num.toLocaleString("id-ID");
-    }
+    const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 
     function renderMenu() {
       const grid = document.getElementById("menuGrid");
-      grid.innerHTML = MENU_ITEMS.map((item) => {
-        const qty = cart[item.id];
+      grid.innerHTML = DRINKS.map((d) => {
+        const qty = cart[d.id] || 0;
         return `
-          <article class="menu-card liquid-glass">
-            <div class="cup-visual ${item.visualClass}" aria-hidden="true">
-              <svg width="34" height="44" viewBox="0 0 36 48" fill="none">
-                <path d="M7 9H29L26.5 41C26.35 42.7 24.95 44 23.25 44H12.75C11.05 44 9.65 42.7 9.5 41L7 9Z" fill="${item.accent}" fill-opacity="0.28" stroke="#3d2618" stroke-width="1.6"/>
-                <path d="M5 9H31" stroke="#3d2618" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M18 3L21 9" stroke="#3d2618" stroke-width="1.6" stroke-linecap="round"/>
-                <rect x="12" y="18" width="6" height="6" rx="1.5" transform="rotate(12 12 18)" fill="#ffffff" fill-opacity="0.75"/>
-                <rect x="19" y="24" width="6" height="6" rx="1.5" transform="rotate(-10 19 24)" fill="#ffffff" fill-opacity="0.65"/>
-              </svg>
-            </div>
-            <div class="menu-info">
-              <div class="menu-top">
-                <span class="menu-tag">${item.tag}</span>
-                <span class="menu-size">16 oz</span>
-              </div>
-              <h3 class="menu-title">${item.name}</h3>
-              <p class="menu-desc">${item.desc}</p>
-              <div class="menu-footer">
-                <span class="menu-price">${formatRupiah(item.price)}</span>
-                <div class="qty-control">
-                  ${
-                    qty > 0
-                      ? `<button class="qty-btn" onclick="updateQty('${item.id}', -1)" aria-label="Kurangi ${item.name}">−</button>
-                         <span class="qty-val">${qty}</span>`
-                      : ""
-                  }
-                  <button class="qty-btn add-primary" onclick="updateQty('${item.id}', 1)" aria-label="Tambah ${item.name}">+</button>
+          <article class="drink-card liquid-glass ${d.inStock ? "" : "sold-out"}">
+            <div>
+              <div class="drink-top">
+                <div class="drink-swatch" style="background: ${d.tint};">
+                  <span style="width: 14px; height: 14px; border-radius: 50%; background: ${d.dot}; display: block;"></span>
                 </div>
+                <span class="status-badge ${d.inStock ? "status-ready" : "status-soldout"}">
+                  ${d.inStock ? "16 oz • Ready" : "Stok Habis"}
+                </span>
               </div>
+              <h3 class="drink-name" style="margin-top: 14px;">${d.name}</h3>
+              <p class="drink-note">${d.note}</p>
+            </div>
+
+            <div class="drink-bottom">
+              <span class="drink-price">${rupiah(d.price)}</span>
+              ${
+                d.inStock
+                  ? `<div class="stepper">
+                      ${
+                        qty > 0
+                          ? `<button type="button" class="step-btn" onclick="changeQty('${d.id}', -1)" aria-label="Kurangi">−</button>
+                             <span class="step-qty">${qty}</span>`
+                          : ""
+                      }
+                      <button type="button" class="step-btn plus" onclick="changeQty('${d.id}', 1)" aria-label="Tambah">+</button>
+                    </div>`
+                  : `<span class="soldout-pill">Habis</span>`
+              }
             </div>
           </article>
         `;
       }).join("");
     }
 
-    function updateQty(id, delta) {
+    function changeQty(id, delta) {
       cart[id] = Math.max(0, (cart[id] || 0) + delta);
       renderMenu();
-      syncTotals();
-      if (document.getElementById("orderModal").classList.contains("open")) {
-        renderModalItems();
-      }
+      updateCheckout();
     }
 
-    function getCartTotals() {
-      let totalQty = 0;
-      let totalPrice = 0;
-      MENU_ITEMS.forEach((item) => {
-        const q = cart[item.id] || 0;
-        totalQty += q;
-        totalPrice += q * item.price;
+    function getTotals() {
+      let cups = 0;
+      let total = 0;
+      DRINKS.forEach((d) => {
+        if (!d.inStock) return;
+        const q = cart[d.id] || 0;
+        cups += q;
+        total += q * d.price;
       });
-      return { totalQty, totalPrice };
+      return { cups, total };
     }
 
-    function syncTotals() {
-      const { totalQty, totalPrice } = getCartTotals();
-      document.getElementById("navCartCount").textContent = totalQty;
-      document.getElementById("dockCountLabel").textContent = `${totalQty} Cup dipilih`;
-      document.getElementById("dockTotalLabel").textContent = formatRupiah(totalPrice);
-      document.getElementById("modalTotal").textContent = formatRupiah(totalPrice);
+    function updateCheckout() {
+      const { cups, total } = getTotals();
+      document.getElementById("navCount").textContent = cups;
+      document.getElementById("dockCupText").textContent = `${cups} Cup dipilih`;
+      document.getElementById("dockTotalText").textContent = rupiah(total);
+      document.getElementById("qrisNominal").textContent = `Nominal: ${rupiah(total)}`;
+      document.getElementById("modalQrNominal").textContent = `Nominal: ${rupiah(total)}`;
 
       const dock = document.getElementById("floatingDock");
-      if (totalQty > 0) {
-        dock.classList.add("visible");
-      } else {
-        dock.classList.remove("visible");
-      }
-    }
+      dock.classList.toggle("show", cups > 0);
 
-    function renderModalItems() {
-      const list = document.getElementById("modalItemsList");
-      list.innerHTML = MENU_ITEMS.map((item) => {
-        const qty = cart[item.id] || 0;
-        return `
-          <div class="order-row">
-            <div>
-              <div class="order-row-title">${item.name}</div>
-              <div class="order-row-sub">${formatRupiah(item.price)} • Cup 16 oz</div>
-            </div>
-            <div class="qty-control">
-              <button type="button" class="qty-btn" onclick="updateQty('${item.id}', -1)">−</button>
-              <span class="qty-val">${qty}</span>
-              <button type="button" class="qty-btn add-primary" onclick="updateQty('${item.id}', 1)">+</button>
-            </div>
+      const summaryBox = document.getElementById("orderSummaryBox");
+      const activeItems = DRINKS.filter((d) => d.inStock && (cart[d.id] || 0) > 0);
+
+      if (activeItems.length === 0) {
+        summaryBox.innerHTML = `
+          <div style="color: var(--mono-sub); font-size: 13px;">Belum ada cup dipilih. Tambah menu di atas.</div>
+          <div class="order-total-row">
+            <span>Total</span>
+            <span>Rp0</span>
           </div>
         `;
-      }).join("");
-    }
-
-    function openOrderModal() {
-      renderModalItems();
-      syncTotals();
-      document.getElementById("orderModal").classList.add("open");
-    }
-
-    function closeOrderModal() {
-      document.getElementById("orderModal").classList.remove("open");
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target.id === "orderModal") {
-        closeOrderModal();
+      } else {
+        summaryBox.innerHTML =
+          activeItems
+            .map(
+              (d) => `
+              <div class="order-line-item">
+                <span>${d.name} ×${cart[d.id]}</span>
+                <strong>${rupiah(d.price * cart[d.id])}</strong>
+              </div>
+            `
+            )
+            .join("") +
+          `
+          <div class="order-total-row">
+            <span>Total</span>
+            <span>${rupiah(total)}</span>
+          </div>
+        `;
       }
     }
 
-    document.getElementById("iceOptions").addEventListener("click", (e) => {
-      const btn = e.target.closest(".opt-pill");
-      if (!btn) return;
-      document.querySelectorAll("#iceOptions .opt-pill").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      selectedPreference = btn.dataset.val;
-    });
+    function setupSegment(containerId, callback) {
+      document.getElementById(containerId).addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        document.querySelectorAll(`#${containerId} .seg-btn`).forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        callback(btn.dataset.val);
+      });
+    }
 
-    function buildOrderText() {
-      const { totalQty, totalPrice } = getCartTotals();
-      const name = document.getElementById("buyerName").value.trim() || "Pelanggan";
-      const location = document.getElementById("buyerLocation").value.trim() || "Area Kampus";
+    setupSegment("tasteOptions", (val) => (selectedTaste = val));
+    setupSegment("payOptions", (val) => (selectedPayment = val));
 
-      if (totalQty === 0) {
-        return `Halo Es Teh Gacor, saya ${name} mau OTW Order dong!`;
+    function formatOrderMessage() {
+      const { cups, total } = getTotals();
+      const name = document.getElementById("custName").value.trim() || "Pelanggan";
+      const spot = document.getElementById("custSpot").value.trim() || "Area Kampus";
+
+      if (cups === 0) {
+        return `Halo Es Teh Gacor, saya ${name} mau OTW Order!`;
       }
 
-      const lines = MENU_ITEMS
-        .filter((item) => cart[item.id] > 0)
-        .map((item) => `• ${item.name} x${cart[item.id]} (${formatRupiah(item.price * cart[item.id])})`);
+      const itemsText = DRINKS.filter((d) => d.inStock && cart[d.id] > 0)
+        .map((d) => `- ${d.name} x${cart[d.id]} (${rupiah(d.price * cart[d.id])})`)
+        .join("\n");
 
       return [
         `*OTW ORDER — ES TEH GACOR*`,
         `Nama: ${name}`,
-        `Titik COD: ${location}`,
-        `Takaran: ${selectedPreference}`,
+        `Lokasi: ${spot}`,
+        `Takaran: ${selectedTaste}`,
+        `Bayar: ${selectedPayment}`,
         ``,
-        `*Detail Pesanan:*`,
-        ...lines,
+        itemsText,
         ``,
-        `*Total: ${formatRupiah(totalPrice)}*`
+        `*Total: ${rupiah(total)}*`
       ].join("\n");
     }
 
-    function sendWhatsAppOrder() {
-      const message = encodeURIComponent(buildOrderText());
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${message}`, "_blank", "noopener");
+    function submitWhatsApp() {
+      const text = encodeURIComponent(formatOrderMessage());
+      window.open(`https://wa.me/${WA_NUMBER}?text=${text}`, "_blank", "noopener");
     }
 
-    async function copyOrderSummary() {
-      const btn = document.getElementById("copyOrderBtn");
+    async function copyOrder() {
+      const btn = document.getElementById("copyBtn");
       try {
-        await navigator.clipboard.writeText(buildOrderText());
-        btn.textContent = "Teks Pesanan Tersalin";
-        setTimeout(() => {
-          btn.textContent = "Salin Teks Pesanan";
-        }, 2000);
+        await navigator.clipboard.writeText(formatOrderMessage());
+        btn.textContent = "Tersalin";
+        setTimeout(() => (btn.textContent = "Salin Format Pesanan"), 1800);
       } catch {
         btn.textContent = "Gagal Menyalin";
       }
     }
 
+    function openQrZoom() {
+      const sourceSvg = document.querySelector(".qr-frame").innerHTML;
+      const target = document.getElementById("zoomQrTarget");
+      target.innerHTML = sourceSvg;
+      const svgEl = target.querySelector("svg");
+      if (svgEl) {
+        svgEl.setAttribute("width", "230");
+        svgEl.setAttribute("height", "230");
+      }
+      document.getElementById("qrModal").classList.add("open");
+    }
+
+    function closeQrZoom(e) {
+      if (e.target.id === "qrModal") {
+        document.getElementById("qrModal").classList.remove("open");
+      }
+    }
+
     renderMenu();
-    syncTotals();
+    updateCheckout();
   </script>
 </body>
 </html>
